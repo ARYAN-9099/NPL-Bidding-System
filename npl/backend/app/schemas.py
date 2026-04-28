@@ -5,6 +5,18 @@ from typing import Optional
 from pydantic import BaseModel, ConfigDict
 
 
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+
+
+class UserOut(BaseModel):
+    id: int
+    username: str
+    role: str
+    team_id: Optional[int] = None
+
+
 class PlayerOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

@@ -8,8 +8,7 @@ export async function fetchAuctionCurrent() {
 export async function startAuction(playerId) {
   const resp = await http.post(
     "/auction/start",
-    { player_id: playerId },
-    { headers: { "X-Role": "auctioneer" } }
+    { player_id: playerId }
   );
   return resp.data;
 }
@@ -22,8 +21,7 @@ export async function placeBid(teamId, amount) {
 export async function acceptBid() {
   const resp = await http.post(
     "/auction/accept",
-    {},
-    { headers: { "X-Role": "auctioneer" } }
+    {}
   );
   return resp.data;
 }
@@ -31,8 +29,7 @@ export async function acceptBid() {
 export async function rejectBid() {
   const resp = await http.post(
     "/auction/reject",
-    {},
-    { headers: { "X-Role": "auctioneer" } }
+    {}
   );
   return resp.data;
 }

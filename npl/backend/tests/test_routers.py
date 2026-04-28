@@ -85,7 +85,12 @@ def test_teams_endpoint(test_app: TestClient):
 
 def test_auction_start_requires_auctioneer(test_app: TestClient):
     resp = test_app.post("/auction/start", json={"player_id": 1})
-    assert resp.status_code == 403
+    assert resp.status_code == 401
 
-    resp = test_app.post("/auction/start", json={"player_id": 1}, headers={"X-Role": "auctioneer"})
+    from app.auth import get_current_auctioneer
+    from app.models import User
+    
+    test_app.app.dependency_overrides[get_current_auctioneer] = lambda: User(role="auctioneer", id=1, username="admin")
+    resp = test_app.post("/auction/start", json={"player_id": 1})
     assert resp.status_code == 200
+    test_app.app.dependency_overrides.pop(get_current_auctioneer)

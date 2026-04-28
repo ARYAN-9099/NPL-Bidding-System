@@ -3,11 +3,12 @@ import { useMemo } from "react";
 import { PlayerListSidebar } from "./components/PlayerListSidebar";
 import { useWebSocket } from "./hooks/useWebSocket";
 import { AuctioneerDashboard } from "./pages/AuctioneerDashboard";
-import { RoleSelect } from "./pages/RoleSelect";
+import { Login } from "./pages/Login";
 import { TeamManagerDashboard } from "./pages/TeamManagerDashboard";
 import { useStore } from "./store/useStore";
 
 function App() {
+  const token = useStore((s) => s.token);
   const role = useStore((s) => s.role);
   const teamId = useStore((s) => s.teamId);
   const players = useStore((s) => s.players);
@@ -20,10 +21,10 @@ function App() {
     return null;
   }, [role, teamId]);
 
-  useWebSocket({ enabled: !!roleParam, roleParam });
+  useWebSocket({ enabled: !!token, token });
 
-  if (!role) {
-    return <RoleSelect />;
+  if (!token) {
+    return <Login />;
   }
 
   return (
@@ -40,8 +41,16 @@ function App() {
                   : "Team Manager"}
             </div>
           </div>
-          <div className="hidden text-xs text-slate-500 md:block">
-            Live updates via WebSocket
+          <div className="flex items-center gap-4">
+            <div className="hidden text-xs text-slate-500 md:block">
+              Live updates via WebSocket
+            </div>
+            <button
+              onClick={() => useStore.getState().setToken(null, null, null)}
+              className="text-xs font-medium text-slate-500 hover:text-slate-700"
+            >
+              Sign Out
+            </button>
           </div>
         </div>
       </header>

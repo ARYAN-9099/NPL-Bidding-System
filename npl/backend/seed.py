@@ -32,6 +32,17 @@ def main() -> None:
         ]
         db.add_all(managers)
 
+        from app.auth import get_password_hash
+        from app.models import User
+        users = [
+            User(username="admin", password_hash=get_password_hash("password"), role="auctioneer"),
+            User(username="team1", password_hash=get_password_hash("password"), role="team_manager", team_id=teams[0].id),
+            User(username="team2", password_hash=get_password_hash("password"), role="team_manager", team_id=teams[1].id),
+            User(username="team3", password_hash=get_password_hash("password"), role="team_manager", team_id=teams[2].id),
+            User(username="team4", password_hash=get_password_hash("password"), role="team_manager", team_id=teams[3].id),
+        ]
+        db.add_all(users)
+
         rng = random.Random(42)
         players: list[Player] = []
         roles = ["Batter", "Bowler", "All-rounder"]

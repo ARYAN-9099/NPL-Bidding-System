@@ -3,21 +3,21 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { apiBaseUrl } from "../api/client";
 import { useStore } from "../store/useStore";
 
-function buildWsUrl(roleParam) {
+function buildWsUrl(token) {
   const url = new URL(apiBaseUrl);
   url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
   url.pathname = "/ws";
-  url.searchParams.set("role", roleParam);
+  url.searchParams.set("token", token);
   return url.toString();
 }
 
-export function useWebSocket({ enabled, roleParam }) {
+export function useWebSocket({ enabled, token }) {
   const applyWsEvent = useStore((s) => s.applyWsEvent);
 
   const wsUrl = useMemo(() => {
-    if (!roleParam) return null;
-    return buildWsUrl(roleParam);
-  }, [roleParam]);
+    if (!token) return null;
+    return buildWsUrl(token);
+  }, [token]);
 
   const wsRef = useRef(null);
   const reconnectTimerRef = useRef(null);

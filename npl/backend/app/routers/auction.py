@@ -15,8 +15,8 @@ from ..ws_manager import WebSocketManager
 router = APIRouter(prefix="/auction", tags=["auction"])
 
 
-def get_actor_role(x_role: str | None = Header(default=None)) -> str:
-    return x_role or "anonymous"
+from app.auth import get_current_auctioneer, get_current_user
+from app.models import User
 
 
 async def get_redis() -> AsyncGenerator[Redis, None]:
@@ -48,31 +48,34 @@ async def current(engine: AuctionEngine = Depends(get_engine)) -> dict:
 async def start(
     body: AuctionStartIn,
     engine: AuctionEngine = Depends(get_engine),
-    actor_role: str = Depends(get_actor_role),
+    auctioneer: User = Depends(get_current_auctioneer),
 ) -> dict:
-    if actor_role != "auctioneer":
-        from fastapi import HTTPException
-
-        raise HTTPException(status_code=403, detail="Only auctioneer can start auction")
     return await engine.start_auction(player_id=body.player_id)
 
 
 @router.post("/bid", response_model=AuctionCurrentOut)
-async def bid(body: PlaceBidIn, engine: AuctionEngine = Depends(get_engine)) -> dict:
+async def bid(
+    body: PlaceBidIn, 
+    engine: AuctionEngine = Depends(get_engine),
+    current_user: User = Depends(get_current_user)
+) -> dict:
+    if current_user.role != "team_manager" or current_user.team_id != body.team_id:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=403, detail="Not authorized to bid for this team")
     return await engine.place_bid(team_id=body.team_id, amount=body.amount)
 
 
 @router.post("/accept", response_model=AuctionDecisionOut)
 async def accept(
     engine: AuctionEngine = Depends(get_engine),
-    actor_role: str = Depends(get_actor_role),
+    auctioneer: User = Depends(get_current_auctioneer),
 ) -> dict:
-    return await engine.accept_bid(actor_role=actor_role)
+    return await engine.accept_bid(actor_role="auctioneer")
 
 
 @router.post("/reject", response_model=AuctionDecisionOut)
 async def reject(
     engine: AuctionEngine = Depends(get_engine),
-    actor_role: str = Depends(get_actor_role),
+    auctioneer: User = Depends(get_current_auctioneer),
 ) -> dict:
-    return await engine.reject_bid(actor_role=actor_role)
+    return await engine.reject_bid(actor_role="auctioneer")

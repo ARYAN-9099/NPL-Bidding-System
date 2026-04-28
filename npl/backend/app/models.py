@@ -19,6 +19,19 @@ class Team(Base):
 
     players: Mapped[list[Player]] = relationship(back_populates="team")  # type: ignore[name-defined]
     managers: Mapped[list[TeamManager]] = relationship(back_populates="team", cascade="all, delete-orphan")  # type: ignore[name-defined]
+    users: Mapped[list[User]] = relationship(back_populates="team")
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    username: Mapped[str] = mapped_column(String, unique=True, index=True, nullable=False)
+    password_hash: Mapped[str] = mapped_column(String, nullable=False)
+    role: Mapped[str] = mapped_column(String, nullable=False)  # 'auctioneer' or 'team_manager'
+
+    team_id: Mapped[Optional[int]] = mapped_column(ForeignKey("teams.id"), nullable=True)
+    team: Mapped[Optional[Team]] = relationship(back_populates="users")
 
 
 class Player(Base):

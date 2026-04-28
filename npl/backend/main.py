@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.database import engine
 from app.models import Base
-from app.routers import auction, players, teams
+from app.routers import auction, players, teams, auth
 from app.ws_manager import WebSocketManager
 
 load_dotenv()
@@ -33,11 +33,42 @@ app.state.ws_manager = ws_manager
 app.include_router(players.router)
 app.include_router(teams.router)
 app.include_router(auction.router)
+app.include_router(auth.router)
 
 
 @app.websocket("/ws")
-async def websocket_endpoint(websocket: WebSocket, role: str = Query(default="anonymous")):
-    await ws_manager.connect(websocket, role)
+async def websocket_endpoint(websocket: WebSocket, token: str = Query(default=None)):
+    from app.database import SessionLocal
+    from app.auth import get_current_user
+    from fastapi import HTTPException
+    
+    role = "anonymous"
+    team_id = None
+    if token:
+        db = SessionLocal()
+        try:
+            # We can't easily use Depends in websockets directly without more code,
+            # so we manually call the dependency logic or decode here.
+            import jwt
+            from app.auth import SECRET_KEY, ALGORITHM, User
+            payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+            user_id = payload.get("sub")
+            if user_id:
+                user = db.query(User).filter(User.id == int(user_id)).first()
+                if user:
+                    role = user.role
+                    team_id = user.team_id
+        except Exception:
+            pass
+        finally:
+            db.close()
+
+    # Determine WS role param format expected by clients
+    ws_role = role
+    if role == "team_manager" and team_id:
+        ws_role = f"team_manager:{team_id}"
+
+    await ws_manager.connect(websocket, ws_role)
     try:
         while True:
             msg = await websocket.receive_json()

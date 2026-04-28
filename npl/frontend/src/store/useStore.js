@@ -11,9 +11,23 @@ function upsertRosterPlayer(roster, player) {
 }
 
 export const useStore = create((set, get) => ({
-  role: null, // 'auctioneer' | 'team_manager'
-  teamId: null,
-  setRole: (role, teamId = null) => set({ role, teamId }),
+  token: localStorage.getItem("token") || null,
+  role: localStorage.getItem("role") || null, // 'auctioneer' | 'team_manager'
+  teamId: localStorage.getItem("teamId") ? Number(localStorage.getItem("teamId")) : null,
+  
+  setToken: (token, role, teamId = null) => {
+    if (token) {
+      localStorage.setItem("token", token);
+      localStorage.setItem("role", role);
+      if (teamId) localStorage.setItem("teamId", String(teamId));
+      else localStorage.removeItem("teamId");
+    } else {
+      localStorage.removeItem("token");
+      localStorage.removeItem("role");
+      localStorage.removeItem("teamId");
+    }
+    set({ token, role, teamId });
+  },
 
   players: [],
   teams: [],
