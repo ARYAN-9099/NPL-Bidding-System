@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-amber-50 text-slate-900 antialiased;
+    background-image:
+      radial-gradient(circle at top left, rgba(56, 189, 248, 0.14), transparent 28%),
+      radial-gradient(circle at top right, rgba(59, 130, 246, 0.12), transparent 22%),
+      linear-gradient(135deg, #fffbf2 0%, #fffdf8 42%, #f6fbff 100%);
+    background-attachment: fixed;
+  }
+
+  a {
+    @apply text-blue-700 underline decoration-blue-200 underline-offset-4 hover:decoration-blue-300;
+  }
+
+  ::selection {
+    background: rgba(56, 189, 248, 0.22);
+  }
+
+  input,
+  select,
+  button {
+    @apply outline-none;
+  }
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+}
